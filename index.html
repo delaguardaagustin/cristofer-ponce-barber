@@ -46,6 +46,43 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;heigh
 nav.menu{display:flex;gap:26px;font-size:15px;color:var(--muted)}
 nav.menu a{text-decoration:none;transition:color .15s}
 nav.menu a:hover{color:var(--ink)}
+nav.menu a{position:relative;padding:6px 0}
+nav.menu a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
+nav.menu a:hover::after,nav.menu a.activo::after{transform:scaleX(1)}
+nav.menu a.activo{color:var(--ink)}
+header{transition:background .25s ease}
+header.chico .wrap{height:58px}
+header .wrap{transition:height .25s ease}
+.progreso{position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:var(--accent);transform:scaleX(0);transform-origin:left}
+.der{display:flex;align-items:center;gap:10px}
+.hamb{all:unset;cursor:pointer;display:none;width:46px;height:46px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line);place-items:center}
+.hamb span{display:block;width:20px;height:2px;background:var(--ink);border-radius:2px;position:relative;transition:background .2s}
+.hamb span::before,.hamb span::after{content:"";position:absolute;left:0;width:20px;height:2px;background:var(--ink);border-radius:2px;transition:transform .3s ease,top .3s ease}
+.hamb span::before{top:-6px}.hamb span::after{top:6px}
+body.menu-abierto .hamb span{background:transparent}
+body.menu-abierto .hamb span::before{top:0;transform:rotate(45deg)}
+body.menu-abierto .hamb span::after{top:0;transform:rotate(-45deg)}
+body.menu-abierto{overflow:hidden}
+body.menu-abierto .flota{opacity:0;pointer-events:none}
+
+/* menú pantalla completa */
+.panel{position:fixed;inset:0;z-index:19;background:var(--bg);display:flex;flex-direction:column;padding:96px max(22px,env(safe-area-inset-left,0px)) max(28px,env(safe-area-inset-bottom,0px));visibility:hidden;clip-path:circle(0 at calc(100% - 44px) 34px);transition:clip-path .55s cubic-bezier(.7,0,.2,1),visibility 0s .55s}
+body.menu-abierto .panel{visibility:visible;clip-path:circle(150% at calc(100% - 44px) 34px);transition:clip-path .6s cubic-bezier(.7,0,.2,1)}
+.panel::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 50% at 100% 0%,rgba(184,230,46,.12),transparent 70%);pointer-events:none}
+.panel ol{list-style:none;margin:0;padding:0;counter-reset:m;position:relative}
+.panel li{counter-increment:m;border-bottom:1px solid var(--line);opacity:0;transform:translateY(18px);transition:opacity .4s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
+body.menu-abierto .panel li{opacity:1;transform:none}
+body.menu-abierto .panel li:nth-child(1){transition-delay:.18s}body.menu-abierto .panel li:nth-child(2){transition-delay:.24s}
+body.menu-abierto .panel li:nth-child(3){transition-delay:.30s}body.menu-abierto .panel li:nth-child(4){transition-delay:.36s}
+.panel li a{display:flex;align-items:baseline;gap:16px;padding:16px 0;text-decoration:none;font-family:var(--display);font-weight:900;font-size:clamp(40px,11vw,64px);line-height:1;text-transform:uppercase;transition:color .2s,padding .25s}
+.panel li a::before{content:counter(m,decimal-leading-zero);font-size:15px;font-family:var(--body);font-weight:600;color:var(--accent);letter-spacing:.1em}
+.panel li a:hover,.panel li a.activo{color:var(--accent);padding-left:8px}
+.panel-pie{margin-top:auto;position:relative;display:grid;gap:18px;opacity:0;transition:opacity .4s ease .42s}
+body.menu-abierto .panel-pie{opacity:1}
+.panel-fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.panel-fotos img{border-radius:12px;aspect-ratio:1;object-fit:cover;width:100%}
+.panel-pie .btn-main{justify-content:center}
+.panel-pie small{color:var(--muted);text-align:center}
 
 /* portada */
 .hero{padding:56px 0 72px;position:relative}
@@ -75,7 +112,7 @@ nav.menu a:hover{color:var(--ink)}
 @keyframes cinta{to{transform:translateX(-50%)}}
 
 /* secciones */
-section{padding:96px 0}
+section{padding:96px 0;scroll-margin-top:60px}
 .cab{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:36px}
 .cab h2{font-size:clamp(40px,6vw,72px);margin-top:10px}
 .cab p{color:var(--muted);max-width:36ch;margin:0}
@@ -164,6 +201,8 @@ footer .credito{flex-basis:100%;font-size:12px;opacity:.7}
 
 @media (max-width:900px){
   nav.menu{display:none}
+  .hamb{display:grid}
+  header .btn-ghost.wa{display:none}
   .hero{padding:28px 0 72px}
   .hero .wrap{grid-template-columns:1fr;gap:40px}
   .hero-fotos{justify-self:stretch;max-width:none;padding:0 18px 0 0}
@@ -190,13 +229,36 @@ footer .credito{flex-basis:100%;font-size:12px;opacity:.7}
 <header>
   <div class="wrap">
     <a class="marca" href="#">Cristofer <span>Ponce</span></a>
-    <nav class="menu" aria-label="Secciones"><a href="#trabajos">Trabajos</a><a href="#servicios">Servicios</a><a href="#agendar">Cómo agendar</a></nav>
-    <a class="btn btn-ghost wa" href="#" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg>
-      <span>Agendar</span>
-    </a>
+    <nav class="menu" aria-label="Secciones"><a href="#trabajos">Trabajos</a><a href="#servicios">Servicios</a><a href="#agendar">Cómo agendar</a><a href="#contacto">Contacto</a></nav>
+    <div class="der">
+      <a class="btn btn-ghost wa" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg>
+        <span>Agendar</span>
+      </a>
+      <button type="button" class="hamb" id="hamb" aria-label="Abrir menú" aria-expanded="false" aria-controls="panel"><span></span></button>
+    </div>
   </div>
+  <div class="progreso" id="progreso"></div>
 </header>
+
+<div class="panel" id="panel" aria-label="Menú">
+  <ol>
+    <li><a href="#trabajos">Trabajos</a></li>
+    <li><a href="#servicios">Servicios</a></li>
+    <li><a href="#agendar">Cómo agendar</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ol>
+  <div class="panel-pie">
+    <div class="panel-fotos" aria-hidden="true">
+      <img src="fotos/corte-7.jpg" alt="" loading="lazy"><img src="fotos/corte-1.jpg" alt="" loading="lazy"><img src="fotos/corte-9.jpg" alt="" loading="lazy">
+    </div>
+    <a class="btn btn-main wa" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg>
+      Agendar por WhatsApp
+    </a>
+    <small>+56 9 8892 6151</small>
+  </div>
+</div>
 
 <main>
   <section class="hero">
@@ -310,7 +372,7 @@ footer .credito{flex-basis:100%;font-size:12px;opacity:.7}
     </div>
   </section>
 
-  <section class="cierre">
+  <section class="cierre" id="contacto">
     <div class="wrap rev">
       <div class="eyebrow">Cristofer Ponce · Barber</div>
       <h2>¿Te toca <em>corte</em>?</h2>
@@ -396,6 +458,32 @@ footer .credito{flex-basis:100%;font-size:12px;opacity:.7}
   window.addEventListener("resize", pintar);
   pintar(); reiniciar();
 
+  /* menú */
+  var body = document.body, hamb = document.getElementById("hamb"), panel = document.getElementById("panel");
+  function menu(abrir){
+    body.classList.toggle("menu-abierto", abrir);
+    hamb.setAttribute("aria-expanded", abrir); hamb.setAttribute("aria-label", abrir ? "Cerrar menú" : "Abrir menú");
+    if (abrir) clearInterval(t); else reiniciar();
+  }
+  hamb.addEventListener("click", function(){ menu(!body.classList.contains("menu-abierto")); });
+  panel.querySelectorAll("a").forEach(function(a){ a.addEventListener("click", function(){ menu(false); }); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && body.classList.contains("menu-abierto")) { menu(false); hamb.focus(); } });
+  window.addEventListener("resize", function(){ if (innerWidth > 900) menu(false); });
+
+  /* cabecera: barra de avance, se achica al bajar y marca la sección activa */
+  var head = document.querySelector("header"), prog = document.getElementById("progreso");
+  var links = [].slice.call(document.querySelectorAll('nav.menu a, .panel a[href^="#"]'));
+  var secciones = ["trabajos", "servicios", "agendar", "contacto"].map(function(id){ return document.getElementById(id); });
+  function alBajar(){
+    var y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    prog.style.transform = "scaleX(" + (max > 0 ? Math.min(1, y / max) : 0) + ")";
+    head.classList.toggle("chico", y > 40);
+    var act = null;
+    secciones.forEach(function(s){ if (s && s.getBoundingClientRect().top < innerHeight * 0.4) act = s.id; });
+    links.forEach(function(a){ a.classList.toggle("activo", a.getAttribute("href") === "#" + act); });
+  }
+  window.addEventListener("scroll", alBajar, { passive: true }); alBajar();
+
   /* aparición al bajar */
   if ("IntersectionObserver" in window){
     var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -8% 0px" });
@@ -406,7 +494,7 @@ footer .credito{flex-basis:100%;font-size:12px;opacity:.7}
   var aviso = document.getElementById("aviso"), CLAVE = "cp-aviso-visto";
   function yaVisto(){ try { return sessionStorage.getItem(CLAVE) === "1"; } catch (e) { return false; } }
   function mostrar(){
-    if (yaVisto() || aviso.open || v.open || typeof aviso.showModal !== "function") return;
+    if (yaVisto() || aviso.open || v.open || body.classList.contains("menu-abierto") || typeof aviso.showModal !== "function") return;
     try { sessionStorage.setItem(CLAVE, "1"); } catch (e) {}
     aviso.showModal();
   }
